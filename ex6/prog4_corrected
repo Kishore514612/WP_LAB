@@ -1,0 +1,113 @@
+import java.io.*;
+import java.util.*;
+
+class SensorPacket implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    double t, h, p;
+
+    SensorPacket(double t, double h, double p) {
+        this.t = t;
+        this.h = h;
+        this.p = p;
+    }
+
+    public String toString() {
+        return "Temp: " + t + "°C, Humidity: " + h
+             + "%, Pressure: " + p + " hPa";
+    }
+}
+
+public class SensorMonitor {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        try {
+            System.out.print("Enter number of packets: ");
+            int n = sc.nextInt();
+
+            // Byte array output stream
+            ByteArrayOutputStream bo =
+                new ByteArrayOutputStream();
+
+            ObjectOutputStream oo =
+                new ObjectOutputStream(bo);
+
+            // Get sensor packet input
+            for (int i = 1; i <= n; i++) {
+
+                System.out.println("\nPacket " + i);
+
+                System.out.print("Temperature: ");
+                double t = sc.nextDouble();
+
+                System.out.print("Humidity: ");
+                double h = sc.nextDouble();
+
+                System.out.print("Pressure: ");
+                double p = sc.nextDouble();
+
+                oo.writeObject(new SensorPacket(t, h, p));
+            }
+
+            oo.close();
+
+            // Convert serialized data to byte array
+            byte[] b = bo.toByteArray();
+
+            // Read byte array using ByteArrayInputStream
+            ByteArrayInputStream bi =
+                new ByteArrayInputStream(b);
+
+            // FilterInputStream
+            FilterInputStream fi =
+                new FilterInputStream(bi) {};
+
+            // Deserialize objects
+            ObjectInputStream oi =
+                new ObjectInputStream(fi);
+
+            ArrayList<SensorPacket> list =
+                new ArrayList<>();
+
+            // Read all serialized packets
+            while (true) {
+                try {
+
+                    SensorPacket s =
+                        (SensorPacket) oi.readObject();
+
+                    // Filter temperature above 30°C
+                    if (s.t > 30) {
+                        list.add(s);
+                    }
+
+                } catch (EOFException e) {
+                    break;
+                }
+            }
+
+            oi.close();
+
+            // Display filtered data
+            System.out.println("\nPackets with temperature > 30:");
+
+            for (SensorPacket s : list) {
+                System.out.println(s);
+            }
+
+            System.out.println("Total: " + list.size());
+
+        } catch (IOException e) {
+            System.out.println("IO Error: " + e.getMessage());
+
+        } catch (ClassNotFoundException e) {
+            System.out.println("Class not found");
+        }
+
+        sc.close();
+    }
+}
